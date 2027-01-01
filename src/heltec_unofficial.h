@@ -232,7 +232,7 @@ void heltec_deep_sleep(int seconds = 0) {
     // It seems to make no sense to do a .begin() here, but in case the radio is
     // not interacted with at all before sleep, it will not respond to just
     // .sleep() and then consumes 800 µA more than it should in deep sleep.
-    radio.begin();
+    radio.begin(ConfigLoRa_t());
     // 'false' here is to not have a warm start, we re-init the after sleep.
     radio.sleep(false);
   #endif

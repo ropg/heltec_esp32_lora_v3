@@ -41,7 +41,9 @@ void setup() {
   // initialize SX1262 FSK modem at the initial frequency
   both.println("Init radio");
   
-  RADIOLIB_OR_HALT(radio.beginFSK(FREQ_BEGIN));
+  ConfigFSK_t config;
+  config.frequency = RADIOLIB_UNIT_MEGA_FLT(FREQ_BEGIN);
+  RADIOLIB_OR_HALT(radio.beginFSK(config));
   // upload a patch to the SX1262 to enable spectral scan
   // NOTE: this patch is uploaded into volatile memory,
   //       and must be re-uploaded on every power up
@@ -49,7 +51,7 @@ void setup() {
   RADIOLIB_OR_HALT(radio.uploadPatch(sx126x_patch_scan, sizeof(sx126x_patch_scan)));
   // configure scan bandwidth and disable the data shaping
   both.println("Setting up radio");
-  RADIOLIB_OR_HALT(radio.setRxBandwidth(BANDWIDTH));
+  RADIOLIB_OR_HALT(radio.setRxBandwidth(RADIOLIB_UNIT_KILO_FLT(BANDWIDTH)));
   RADIOLIB_OR_HALT(radio.setDataShaping(RADIOLIB_SHAPING_NONE));
   both.println("Starting scan");
   display.clear();
@@ -66,7 +68,7 @@ void loop() {
   // do the scan
   for (int x = 0; x < STEPS; x++) {
     float freq = FREQ_BEGIN + (RANGE * ((float) x / STEPS));
-    radio.setFrequency(freq);
+    radio.setFrequency(RADIOLIB_UNIT_MEGA_FLT(freq));
     // start spectral scan
     radio.spectralScanStart(SAMPLES, 1);
     // wait for spectral scan to finish

@@ -48,20 +48,20 @@ uint64_t minimum_pause;
 void setup() {
   heltec_setup();
   both.println("Radio init");
-  RADIOLIB_OR_HALT(radio.begin());
+  RADIOLIB_OR_HALT(radio.begin(ConfigLoRa_t()));
   // Set the callback function for received packets
   radio.setDio1Action(rx);
-  // Set radio parameters
+  // Set radio parameters (RadioLib takes these in Hz)
   both.printf("Frequency: %.2f MHz\n", FREQUENCY);
-  RADIOLIB_OR_HALT(radio.setFrequency(FREQUENCY));
+  RADIOLIB_OR_HALT(radio.setFrequency(RADIOLIB_UNIT_MEGA_FLT(FREQUENCY)));
   both.printf("Bandwidth: %.1f kHz\n", BANDWIDTH);
-  RADIOLIB_OR_HALT(radio.setBandwidth(BANDWIDTH));
+  RADIOLIB_OR_HALT(radio.setBandwidth(RADIOLIB_UNIT_KILO_FLT(BANDWIDTH)));
   both.printf("Spreading Factor: %i\n", SPREADING_FACTOR);
   RADIOLIB_OR_HALT(radio.setSpreadingFactor(SPREADING_FACTOR));
   both.printf("TX power: %i dBm\n", TRANSMIT_POWER);
   RADIOLIB_OR_HALT(radio.setOutputPower(TRANSMIT_POWER));
   // Start receiving
-  RADIOLIB_OR_HALT(radio.startReceive(RADIOLIB_SX126X_RX_TIMEOUT_INF));
+  RADIOLIB_OR_HALT(radio.startReceive());
 }
 
 void loop() {
@@ -91,7 +91,7 @@ void loop() {
     minimum_pause = tx_time * 100;
     last_tx = millis();
     radio.setDio1Action(rx);
-    RADIOLIB_OR_HALT(radio.startReceive(RADIOLIB_SX126X_RX_TIMEOUT_INF));
+    RADIOLIB_OR_HALT(radio.startReceive());
   }
 
   // If a packet was received, display it and the RSSI and SNR
@@ -103,7 +103,7 @@ void loop() {
       both.printf("  RSSI: %.2f dBm\n", radio.getRSSI());
       both.printf("  SNR: %.2f dB\n", radio.getSNR());
     }
-    RADIOLIB_OR_HALT(radio.startReceive(RADIOLIB_SX126X_RX_TIMEOUT_INF));
+    RADIOLIB_OR_HALT(radio.startReceive());
   }
 }
 

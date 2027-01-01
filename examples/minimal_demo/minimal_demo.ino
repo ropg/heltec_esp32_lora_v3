@@ -11,7 +11,7 @@ void setup() {
   display.println("Display works");
   // Radio
   display.print("Radio ");
-  int state = radio.begin();
+  int state = radio.begin(ConfigLoRa_t());
   if (state == RADIOLIB_ERR_NONE) {
     display.println("works");
   } else {
